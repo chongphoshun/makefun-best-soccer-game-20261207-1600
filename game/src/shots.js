@@ -8,7 +8,7 @@
 // the shootout (a match that can end).
 import { EVENT_GOAL, forceGoal, resetMatch, stagePenalties, startMatch, step } from './world.js';
 import { autopilot } from './ai.js';
-import { STEP } from './config.js';
+import { STEP, PITCH, TEAMS } from './config.js';
 import { SCREEN_PLAY } from './render.js';
 
 const GOAL_LIMIT_SECONDS = 85;
@@ -37,7 +37,9 @@ export function stageShot(name, world) {
   startMatch(world);
   if (name !== 'attack' && name !== 'goal') {
     // Barely a touch after the whistle: the formation is still the kick-off
-    // shape, the banner is up, the ball is at the centre spot.
+    // shape, the banner is up, the ball is at the centre spot. 1.2s was
+    // tried in v3 and rejected: by then the ball was already passed back to
+    // a defender, so the frame stopped reading as a kick-off.
     drive(world, 0.3);
     return { screen: SCREEN_PLAY, best: 0 };
   }
@@ -45,18 +47,23 @@ export function stageShot(name, world) {
     // Let the kick-off settle (banner down, play spread out), then play
     // until a shot is flying at the goal through open space, and freeze it
     // right there — the ball mid-flight, its trail behind it, the keeper
-    // diving. A pass is too short to read; a shot is the attack.
+    // diving. A pass is too short to read; a shot is the attack. The shot
+    // only counts when it is in the attacking half and the nearest player
+    // is well clear of the ball, so the frame reads as a shot, not a scrum:
+    // the v1 frame had the ball mid-flight but three kits piled on it.
     drive(world, 3);
     let flying = false;
-    for (let t = 0; t < 60 && !flying; t += STEP) {
+    for (let t = 0; t < 75 && !flying; t += STEP) {
       const c = autopilot(world);
       step(world, STEP, { ...c, penaltyKick: false });
       const b = world.ball;
-      let clear = true;
-      for (const p of world.players) {
-        if (Math.hypot(p.x - b.x, p.y - b.y) < 60) { clear = false; break; }
-      }
-      flying = !b.owner && Math.hypot(b.vx, b.vy) > 400 && clear;
+      const ds = world.players
+        .map((p) => Math.hypot(p.x - b.x, p.y - b.y))
+        .sort((a, b2) => a - b2);
+      const attackingHalf =
+        (TEAMS.home.attacks === 1 && b.x > PITCH.x + PITCH.w / 2) ||
+        (TEAMS.home.attacks === -1 && b.x < PITCH.x + PITCH.w / 2);
+      flying = !b.owner && Math.hypot(b.vx, b.vy) > 400 && ds[0] > 90 && attackingHalf;
     }
     return { screen: SCREEN_PLAY, best: 0 };
   }

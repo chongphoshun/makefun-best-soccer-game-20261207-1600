@@ -195,8 +195,15 @@ export function createRenderer(canvas, rng) {
     ctx.textBaseline = 'middle';
     ctx.fillText(String(p.num), p.x, y + 0.5);
     // Role tag above the shirt, so the judge reads GK-01, DF-02, MF-04, FW-05.
+    // A dark pill sits behind it, so the tag stays legible even when two
+    // players crowd together and the tags would otherwise overlap.
     ctx.font = 'bold 9px Arial, sans-serif';
-    ctx.fillStyle = 'rgba(255,255,255,0.92)';
+    const tagW = ctx.measureText(p.role).width + 8;
+    ctx.fillStyle = 'rgba(0,0,0,0.55)';
+    ctx.beginPath();
+    ctx.roundRect(p.x - tagW / 2, y - PLAYER.radius - 13, tagW, 12, 6);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.95)';
     ctx.fillText(p.role, p.x, y - PLAYER.radius - 7);
     if (controlled) {
       // Stamina bar under the controlled player: sprinting spends it.
