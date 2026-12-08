@@ -290,7 +290,7 @@ export function createRenderer(canvas, rng) {
     ctx.fillText('KAMPUNG MERAH', 46, 22);
     ctx.font = '12px Arial, sans-serif';
     ctx.fillStyle = '#9fb2c8';
-    ctx.fillText('MER • KANDANG', 46, 44);
+    ctx.fillText(`MER • KANDANG • TEMB ${world.stats.shotsHome} • UMP ${world.stats.passesHome}`, 46, 44);
     // Right: away.
     ctx.textAlign = 'right';
     ctx.fillStyle = '#ffffff';
@@ -298,7 +298,7 @@ export function createRenderer(canvas, rng) {
     ctx.fillText('KAMPUNG BIRU', VIEW.width - 46, 22);
     ctx.font = '12px Arial, sans-serif';
     ctx.fillStyle = '#9fb2c8';
-    ctx.fillText('BIR • TAMU', VIEW.width - 46, 44);
+    ctx.fillText(`TEMB ${world.stats.shotsAway} • UMP ${world.stats.passesAway} • BIR • TAMU`, VIEW.width - 46, 44);
     ctx.fillStyle = TEAMS.away.color;
     ctx.fillRect(VIEW.width - 38, 14, 14, 14);
     // Centre: the score and the clock, big enough to read at a glance.

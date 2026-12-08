@@ -46,7 +46,7 @@ export function createWorld(rng) {
     crowd: 0.25,
     particles: [],
     pen: null,
-    stats: { passes: 0, shots: 0, tackles: 0, saves: 0 },
+    stats: { passes: 0, shots: 0, tackles: 0, saves: 0, passesHome: 0, passesAway: 0, shotsHome: 0, shotsAway: 0 },
     time: 0,
     champion: null,
     lastScorer: null,
@@ -127,7 +127,7 @@ export function resetMatch(world) {
   world.particles = [];
   world.trail = [];
   world.pen = null;
-  world.stats = { passes: 0, shots: 0, tackles: 0, saves: 0 };
+  world.stats = { passes: 0, shots: 0, tackles: 0, saves: 0, passesHome: 0, passesAway: 0, shotsHome: 0, shotsAway: 0 };
   world.champion = null;
   world.lastScorer = null;
   world.controlledId = 4;
@@ -373,6 +373,7 @@ function passBall(world, from, tx, ty) {
   world.ball.z = 0;
   world.ball.lastTouch = from.team;
   world.stats.passes += 1;
+  world.stats[from.team === 'home' ? 'passesHome' : 'passesAway'] += 1;
 }
 
 function shootBall(world, from, power) {
@@ -396,6 +397,7 @@ function shootBall(world, from, power) {
   world.ball.z = 0;
   world.ball.lastTouch = from.team;
   world.stats.shots += 1;
+  world.stats[from.team === 'home' ? 'shotsHome' : 'shotsAway'] += 1;
   // A hard shot makes the keeper dive — at a guess, not at the truth: the
   // dive goes toward the aim point plus an error, so sometimes the keeper is
   // exactly there and sometimes he watches it fly past. The dive is timed
